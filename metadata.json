@@ -1,0 +1,8 @@
+{
+  "name": "Remix DeskFlow IT Helpdesk",
+  "description": "Role-based IT Helpdesk ticket management workspace and downloadable Android Studio Kotlin, Jetpack Compose, and Firebase project with English and Arabic RTL support.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

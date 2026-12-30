@@ -1,0 +1,43 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidImage() {
+      return request.resource != null &&
+        request.resource.size < 5 * 1024 * 1024 &&
+        request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
+    }
+
+    function isAdmin() {
+      return isVerified() && request.auth.token.email == 'sajed.alkharraz@gmail.com';
+    }
+
+    // Ticket photo attachments: owner or verified engineer/admin
+    match /tickets/{ticketId}/{fileName} {
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        firestore.get(/databases/(default)/documents/tickets/$(ticketId)).data.customerId == request.auth.uid ||
+        firestore.get(/databases/(default)/documents/tickets/$(ticketId)).data.assignedEngineerId == request.auth.uid
+      );
+
+      allow create: if isVerified() &&
+        isValidImage() &&
+        fileName.matches('^[a-zA-Z0-9_\\-\\.]{1,128}$');
+
+      allow update, delete: if isAdmin();
+    }
+
+    // Deny everything else by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
